@@ -12,6 +12,10 @@ ZRM_MAP = {
     'ce': 'ce', 'cen': 'cf', 'ceng': 'cg', 'ci': 'ci', 'cong': 'cs',
     'cou': 'cb', 'cu': 'cu', 'cuan': 'cr', 'cui': 'cv', 'cun': 'cp',
     'cuo': 'co',
+    'cha':'ia', 'che':'ie', 'chi':'ii', 'chu':'iu', 
+    'chai':'il', 'chui':'iv', 'chao':'ik', 'chou':'ib', 
+    'chan':'ij', 'chen':'if', 'chun':'ip', 'chang':'ih', 'cheng':'ig', 'chong':'is',
+    'chuo':'io', 'chuai':'iy', 'chuan':'ir', 'chuang':'id',
     'da': 'da', 'dai': 'dl', 'dan': 'dj', 'dang': 'dh', 'dao': 'dk',
     'de': 'de', 'dei': 'dz', 'deng': 'dg', 'di': 'di', 'dian': 'dm',
     'diao': 'dc', 'die': 'dx', 'ding': 'dy', 'diu': 'dq', 'dong': 'ds',
@@ -38,8 +42,8 @@ ZRM_MAP = {
     'la': 'la', 'lai': 'll', 'lan': 'lj', 'lang': 'lh', 'lao': 'lk',
     'le': 'le', 'lei': 'lz', 'leng': 'lg', 'li': 'li', 'lia': 'lw',
     'lian': 'lm', 'liang': 'ld', 'liao': 'lc', 'lie': 'lx', 'lin': 'ln',
-    'ling': 'ly', 'liu': 'lq', 'long': 'ls', 'lou': 'lb', 'lu': 'lu',
-    'luan': 'lr', 'lue': 'lt', 'lun': 'lp', 'luo': 'lo',
+    'ling': 'ly', 'liu': 'lq', 'long': 'ls', 'lou': 'lb', 'lu' : 'lu','lv': 'lv',
+    'luan': 'lr', 'lve': 'lt', 'lun': 'lp', 'luo': 'lo',
     'ma': 'ma', 'mai': 'ml', 'man': 'mj', 'mang': 'mh', 'mao': 'mk',
     'me': 'me', 'mei': 'mz', 'men': 'mf', 'meng': 'mg', 'mi': 'mi',
     'mian': 'mm', 'miao': 'mc', 'mie': 'mx', 'min': 'mn', 'ming': 'my',
@@ -47,8 +51,8 @@ ZRM_MAP = {
     'na': 'na', 'nai': 'nl', 'nan': 'nj', 'nang': 'nh', 'nao': 'nk',
     'ne': 'ne', 'nei': 'nz', 'nen': 'nf', 'neng': 'ng', 'ni': 'ni',
     'nian': 'nm', 'niang': 'nd', 'niao': 'nc', 'nie': 'nx', 'nin': 'nn',
-    'ning': 'ny', 'niu': 'nq', 'nong': 'ns', 'nou': 'nb', 'nu': 'nu',
-    'nuan': 'nr', 'nue': 'nv', 'nuo': 'no',
+    'ning': 'ny', 'niu': 'nq', 'nong': 'ns', 'nou': 'nb', 'nu':'nu','nv': 'nv',
+    'nuan': 'nr', 'nve': 'nt', 'nuo': 'no',
     'o': 'oo', 'ou': 'ou',
     'pa': 'pa', 'pai': 'pl', 'pan': 'pj', 'pang': 'ph', 'pao': 'pk',
     'pei': 'pz', 'pen': 'pf', 'peng': 'pg', 'pi': 'pi', 'pian': 'pm',
@@ -101,7 +105,7 @@ def get_zrm(pinyin):
     # 查找映射表
     return ZRM_MAP.get(pinyin, '')
 
-def process_characters(input_file='freq.txt', output_file='vimim.txt'):
+def process_characters(input_file='freq.txt', output_file='ziranma.txt'):
     # 读取输入文件
     with open(input_file, 'r', encoding='utf-8') as f:
         chars = f.read().strip()
@@ -126,7 +130,7 @@ def process_characters(input_file='freq.txt', output_file='vimim.txt'):
         # 如果没有找到对应的双拼码，使用原始拼音
         if not zrms:
             zrms = [pinyins[0][:2]]  # 简单截取前两个字符作为回退
-            print(f"[warning] {char} 匹配不到，已使用 {zrms} 代替")
+            print(f"[warning] {char}({pinyins}) 匹配不到，已使用 {zrms} 代替")
 
         # 存储字符信息
         char_info.append({
@@ -155,6 +159,50 @@ def process_characters(input_file='freq.txt', output_file='vimim.txt'):
             # 写入文件
             f.write(f"{zrm}\t{chars_str}\n")
 
+def mix(file1, file2):
+    # 读取第一个文件的内容并构建字典
+    file1_data = {}
+    with open(file1, 'r', encoding='utf-8') as f1:
+        for line in f1:
+            parts = line.strip().split('\t')
+            if len(parts) >= 2:
+                code = parts[0]
+                words = parts[1].split(' ')
+                file1_data[code] = words
+
+    # 读取第二个文件的内容并构建字典
+    file2_data = {}
+    with open(file2, 'r', encoding='utf-8') as f2:
+        for line in f2:
+            parts = line.strip().split('\t')
+            if len(parts) >= 2:
+                code = parts[0]
+                words = parts[1].split(' ')
+                file2_data[code] = words
+
+    # 合并两个字典，保留所有编码
+    all_codes = set(file1_data.keys()).union(set(file2_data.keys()))
+    merged_data = {}
+
+    for code in all_codes:
+        words = []
+        if code in file1_data:
+            words.extend(file1_data[code])
+        if code in file2_data:
+            words.extend(file2_data[code])
+        merged_data[code] = words
+
+    # 将合并后的数据写入新文件
+    output_file = f"52mixed.txt"
+    with open(output_file, 'w', encoding='utf-8') as out_file:
+        for code in sorted(merged_data.keys()):
+            line = f"{code}\t{' '.join(merged_data[code])}\n"
+            out_file.write(line)
+
+    return output_file
+
 if __name__ == "__main__":
     process_characters()
+    mix("ziranma.txt","wubi_newbc.txt")
+
 
