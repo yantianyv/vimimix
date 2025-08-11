@@ -98,9 +98,9 @@ def get_zrm(pinyin):
     """将拼音转换为自然码双拼"""
     # 处理特殊拼音
     if pinyin == 'iong':
-        return 's'
+        return 'is'
     if pinyin == 'ng':
-        return 'g'
+        return 'en'
     
     # 查找映射表
     return ZRM_MAP.get(pinyin, '')
@@ -190,7 +190,10 @@ def mix(file1, file2):
             words.extend(file1_data[code])
         if code in file2_data:
             words.extend(file2_data[code])
+        if len(words) == 1:
+            words.append("--")
         merged_data[code] = words
+
 
     # 将合并后的数据写入新文件
     output_file = f"52mixed.txt"
@@ -203,6 +206,6 @@ def mix(file1, file2):
 
 if __name__ == "__main__":
     process_characters()
-    mix("ziranma.txt","wubi_newbc.txt")
+    mix("wubi_newbc.txt","ziranma.txt")
 
 
