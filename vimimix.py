@@ -106,9 +106,7 @@ def get_zrm(pinyin):
     return ZRM_MAP.get(pinyin, '')
 
 
-def process_characters(
-    input_file="dictionary/freq.txt", output_file="dictionary/ziranma.txt"
-):
+def process_characters(input_file="freq.txt", output_file="dictionary/自然码.txt"):
     # 读取输入文件
     with open(input_file, 'r', encoding='utf-8') as f:
         chars = f.read().strip()
@@ -199,7 +197,7 @@ def mix(file1, file2):
         merged_data[code] = words
 
     # 将合并后的数据写入新文件
-    output_file = f"dictionary/52mixed.txt"
+    output_file = f"dictionary/新世纪自然码混输.txt"
     with open(output_file, 'w', encoding='utf-8') as out_file:
         for code in sorted(merged_data.keys()):
             line = f"{code}\t{' '.join(merged_data[code])}\n"
@@ -209,4 +207,4 @@ def mix(file1, file2):
 
 if __name__ == "__main__":
     process_characters()
-    mix("wubi_newbc.txt","ziranma.txt")
+    mix("新世纪五笔.txt", "自然码.txt")
