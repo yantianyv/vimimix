@@ -3,8 +3,8 @@ import shutil
 from pathlib import Path
 
 def get_txt_files():
-    """获取当前目录下的所有txt文件"""
-    return [f for f in os.listdir() if f.endswith('.txt')]
+    """获取dictionary目录下的所有txt文件"""
+    return [f for f in os.listdir('dictionary') if f.endswith('.txt')]
 
 def load_dictionary(file_path):
     """加载字典文件"""
@@ -184,4 +184,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

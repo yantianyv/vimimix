@@ -101,32 +101,35 @@ def get_zrm(pinyin):
         return 'is'
     if pinyin == 'ng':
         return 'en'
-    
+
     # 查找映射表
     return ZRM_MAP.get(pinyin, '')
 
-def process_characters(input_file='freq.txt', output_file='ziranma.txt'):
+
+def process_characters(
+    input_file="dictionary/freq.txt", output_file="dictionary/ziranma.txt"
+):
     # 读取输入文件
     with open(input_file, 'r', encoding='utf-8') as f:
         chars = f.read().strip()
-    
+
     # 存储字符及其拼音和顺序
     char_info = []
     for idx, char in enumerate(chars):
         # 获取所有可能的拼音（处理多音字）
         pinyins = pypinyin.pinyin(char, style=pypinyin.NORMAL, heteronym=True)[0]
-        
+
         # 转换为自然码双拼
         zrms = []
         for pinyin in pinyins:
             # 处理拼音中的ü
             pinyin = pinyin.replace('ü', 'v')
-            
+
             # 转换为自然码双拼
             zrm = get_zrm(pinyin)
             if zrm:
                 zrms.append(zrm)
-        
+
         # 如果没有找到对应的双拼码，使用原始拼音
         if not zrms:
             zrms = [pinyins[0][:2]]  # 简单截取前两个字符作为回退
@@ -138,31 +141,32 @@ def process_characters(input_file='freq.txt', output_file='ziranma.txt'):
             'zrms': zrms,
             'order': idx
         })
-    
+
     # 按双拼码分组并保持原始顺序
     zrm_groups = defaultdict(list)
     for info in char_info:
         # 使用第一个双拼码（如果有多个）
         zrm = info['zrms'][0]
         zrm_groups[zrm].append((info['order'], info['char']))
-    
+
     # 按双拼码排序
     sorted_zrms = sorted(zrm_groups.keys())
-    
+
     # 写入输出文件
     with open(output_file, 'w', encoding='utf-8') as f:
         for zrm in sorted_zrms:
             # 获取该双拼码对应的所有字符，按原始顺序排序
             chars_in_group = sorted(zrm_groups[zrm], key=lambda x: x[0])
             chars_str = ' '.join(char for (order, char) in chars_in_group)
-            
+
             # 写入文件
             f.write(f"{zrm}\t{chars_str}\n")
+
 
 def mix(file1, file2):
     # 读取第一个文件的内容并构建字典
     file1_data = {}
-    with open(file1, 'r', encoding='utf-8') as f1:
+    with open("dictionary/" + file1, "r", encoding="utf-8") as f1:
         for line in f1:
             parts = line.strip().split('\t')
             if len(parts) >= 2:
@@ -172,7 +176,7 @@ def mix(file1, file2):
 
     # 读取第二个文件的内容并构建字典
     file2_data = {}
-    with open(file2, 'r', encoding='utf-8') as f2:
+    with open("dictionary/" + file2, "r", encoding="utf-8") as f2:
         for line in f2:
             parts = line.strip().split('\t')
             if len(parts) >= 2:
@@ -194,9 +198,8 @@ def mix(file1, file2):
             words.append("--")
         merged_data[code] = words
 
-
     # 将合并后的数据写入新文件
-    output_file = f"52mixed.txt"
+    output_file = f"dictionary/52mixed.txt"
     with open(output_file, 'w', encoding='utf-8') as out_file:
         for code in sorted(merged_data.keys()):
             line = f"{code}\t{' '.join(merged_data[code])}\n"
@@ -207,5 +210,3 @@ def mix(file1, file2):
 if __name__ == "__main__":
     process_characters()
     mix("wubi_newbc.txt","ziranma.txt")
-
-
