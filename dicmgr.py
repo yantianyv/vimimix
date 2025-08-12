@@ -106,7 +106,7 @@ def main():
         choice = int(input("请选择要操作的字典文件(输入编号): ")) - 1
         if choice < 0 or choice >= len(txt_files):
             raise ValueError
-        selected_file = txt_files[choice]
+        selected_file = "dictionary/" + txt_files[choice]
     except (ValueError, IndexError):
         print("无效的选择")
         return
